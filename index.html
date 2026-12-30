@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#fff;--ink:#111;--mut:#595959;--line:#dcdcdc;--soft:#f8eeef;--deep:#111;--hot:#d0021b;--link:#b80018;--QB:#111;--RB:#d0021b;--WR:#6b6b6b;--TE:#7a0a18}
+:root{--bg:#161616;--ink:#ededed;--mut:#b0b0b0;--line:#363636;--soft:#2c181b;--deep:#000;--panel:#242424;--hot:#e0142c;--link:#ff7d89;--QB:#f4f4f4;--RB:#ff4a5c;--WR:#a3a3a3;--TE:#f2a5ae;--PK:#666}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
-body{color-scheme:light;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
 h1{font-size:clamp(34px,6vw,52px)}h2{font-size:34px}h3{font-size:22px}
 .in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
@@ -49,7 +49,7 @@ ol{list-style:none;margin:10px 0 0;padding:0}
 .row .num{font-size:24px}.hd{font-size:14px;color:var(--mut);border:0}.tier{margin-top:26px;color:var(--link)}
 .chips{display:flex;gap:6px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 @media(max-width:700px){.row{grid-template-columns:36px minmax(0,1fr) 56px 50px}.row .x{display:none}}
-dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);width:min(620px,94vw);max-height:88vh;padding:22px;overflow:auto}dialog::backdrop{background:#0009}
+dialog{border:1px solid #4a4a4a;border-radius:10px;background:var(--bg);color:var(--ink);width:min(620px,94vw);max-height:88vh;padding:22px;overflow:auto}dialog::backdrop{background:#0009}
 .pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:16px}.pc ul{margin:6px 0;padding-left:20px}
 .facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0}.facts b{display:block;font-size:20px}
 </style>
@@ -62,7 +62,7 @@ dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);width:m
 <section id="s-teams" hidden><h2>Teams</h2><div class="bar"><label for="tsel">Team <select id="tsel"></select></label></div><div id="teams"></div></section>
 <style>
 .pw{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,2fr) 74px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.pw .num{font-size:28px}
-.st{display:flex;height:26px}.st i{display:block;background:var(--c)}.st i.k{background:#f2a7af}.st i+i{border-left:2px solid #fff}
+.st{display:flex;height:26px}.st i{display:block;background:var(--c)}.st i.k{background:var(--PK)}.st i+i{border-left:2px solid var(--bg)}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600}.key i{display:inline-block;width:13px;height:13px;background:var(--c);margin-right:6px}
 @media(max-width:700px){.pw{grid-template-columns:32px minmax(0,1fr) 66px}.pw .st{grid-column:1/-1}}
 footer{border-top:1px solid var(--line);padding-block:22px 40px;font-size:15px;color:var(--mut)}
@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;font-size:15px;c
 <section id="s-power" hidden><h2>Power rankings</h2><p class="mut">Total dynasty value: DynastyProcess 1QB trade values for every rostered player, plus the 2027 and 2028 picks each team owns. This measures long-term assets, not this season's results.</p><div class="key" id="key"></div><div id="power"></div></section>
 <style>
 #sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px;margin-top:18px}#sides select{width:100%;margin:4px 0 12px}#sides li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
-.sum{font-size:40px;margin-top:10px}#verdict{background:var(--deep);color:#fff;padding:20px;margin:22px 0;border-radius:6px}#verdict h3{font-size:30px}#verdict p{margin:8px 0}#verdict button{background:#fff;color:#111}
+.sum{font-size:40px;margin-top:10px}#verdict{background:var(--panel);color:#fff;padding:20px;margin:22px 0;border-radius:6px}#verdict h3{font-size:30px}#verdict p{margin:8px 0}#verdict button{background:#3a3a3a;border-color:#555}
 #fout{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}.fd{border:1px solid var(--line);border-radius:6px;padding:16px}.fd p{font-size:15px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
 .ff{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 22px}.ff select{width:100%;display:block;margin-top:4px}
 </style>
@@ -78,10 +78,10 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;font-size:15px;c
 <section id="s-finder" hidden><h2>Trade finder</h2><p class="mut">Finds fair one-for-one, two-for-one and one-for-two trades using real rosters. The best matches improve both starting lineups.</p>
 <div class="ff"><label for="fme">Your team<select id="fme"></select></label><label for="fwant">You want<select id="fwant"><option>Any</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option><option>Picks</option></select></label><label for="fgive">You give up<select id="fgive"></select></label><label for="fwith">Trade with<select id="fwith"></select></label></div><div id="fout"></div></section>
 <style>
-.gr{display:inline-grid;justify-items:center;font-size:13px;line-height:1.2;width:46px;padding:4px 0;border-radius:6px;background:var(--g);color:#fff}.gr .num{font-size:28px;line-height:1}
-[data-g=A]{--g:#111}[data-g=B]{--g:#444}[data-g=C]{--g:#707070}[data-g=D]{--g:#8a1a28}[data-g=F]{--g:#d0021b}
+.gr{display:inline-grid;justify-items:center;font-size:13px;line-height:1.2;width:46px;padding:4px 0;border-radius:6px;background:var(--g);color:var(--t,#fff)}.gr .num{font-size:28px;line-height:1}
+[data-g=A]{--g:#f4f4f4;--t:#111}[data-g=B]{--g:#bdbdbd;--t:#111}[data-g=C]{--g:#5c5c5c}[data-g=D]{--g:#8a1a28}[data-g=F]{--g:#d8061f}
 .gs{display:flex;gap:6px;flex:none}.rc{display:grid;grid-template-columns:minmax(0,1fr) 80px auto 84px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.nt{text-align:end;font-weight:700}
-.gt{border-top:3px solid var(--ink);padding:14px 0 26px}.gsides{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 34px;margin-top:10px}.gsides>div{padding:6px}.gh{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:19px}
+.gt{border-top:3px solid #5a5a5a;padding:14px 0 26px}.gsides{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 34px;margin-top:10px}.gsides>div{padding:6px}.gh{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:19px}
 .gsides ol{margin:2px 0 8px}.gsides li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}.vv{flex:none}
 @media(max-width:600px){.rc{grid-template-columns:minmax(0,1fr) auto 70px}.rc .mut{display:none}}
 </style>
@@ -89,7 +89,7 @@ footer{border-top:1px solid var(--line);padding-block:22px 40px;font-size:15px;c
 <h3 style="margin-top:22px">Report card</h3><p class="mut" style="margin:4px 0">Average grade per team, with total value gained or lost as of today.</p><div id="gcard"></div>
 <div class="ff" style="margin-top:28px"><label for="gteam">Team<select id="gteam"></select></label><label for="gsea">Season<select id="gsea"></select></label><label for="gsort">Sort by<select id="gsort"><option value="new">Newest</option><option value="swing">Biggest change since</option><option value="big">Biggest trade</option></select></label></div><p class="mut" id="gnote"></p><div id="glist"></div>
 <h3>How grades work</h3><p class="mut">A: received at least 20% more value than given. B: even, or up to 20% ahead. C: 5% to 20% behind. D: 20% to 40% behind. F: more than 40% behind. A gap under 100 points counts as even. Grades measure 1QB trade value, not team fit or points scored after the trade.</p></section>
-<style>.dh{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;background:var(--deep);color:#fff;padding:20px;border-radius:6px;margin:20px 0 26px}.dh .mut{color:#d6d6d6}.dh h3{font-size:28px;margin:4px 0}#dlist{gap:34px}</style>
+<style>.dh{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;background:var(--panel);color:#fff;padding:20px;border-radius:6px;margin:20px 0 26px}.dh .mut{color:#d6d6d6}.dh h3{font-size:28px;margin:4px 0}#dlist{gap:34px}</style>
 <section id="s-drafts" hidden><h2>Draft grades</h2><p class="mut">How each team did in past rookie drafts. "Then" uses player values from draft day. "Now" uses today's values.</p>
 <div class="ff"><label for="dsea">Draft<select id="dsea"></select></label><label for="dteam">Team<select id="dteam"></select></label></div><p class="mut" id="dnote"></p><div class="dh" id="dhl"></div><div class="gsides" id="dlist"></div>
 <h3 style="margin-top:30px">How grades work</h3><p class="mut">Each team's players are compared with the average return for the exact spots where it picked, so drafting late doesn't hurt a grade. A: at least 25% above average. B: average or better. C: 5% to 25% below. D: 25% to 50% below. F: less than half. A gap under 100 points counts as average. Credit stays with the team that made the pick, even if the player was traded later.</p></section>
@@ -166,7 +166,7 @@ function team(){const t=T.get(+$('tsel').value),ag=t.r.filter(p=>p.a),mx=q=>Math
 <div style="max-width:620px">${POS.map(q=>`<div class="need" data-p="${q}"><span class="pos" data-p="${q}">${q}</span><div class="bg"><i style="width:${t.s[q]/mx(q)*100}%"></i></div><span>${nth(t.k[q])} of ${nT}</span></div>`).join('')}</div>
 <div class="tm">${POS.map(q=>`<div><h3 class="pos" data-p="${q}">${q}</h3><ol>${t.r.filter(p=>p.p===q).map(p=>`<li><span>${E(p.n)} <span class="mut">${E(p.t==='FA'||p.t==='NA'?'':p.t)}${t.taxi.includes(p.id)?', taxi':''}</span></span><span>${p.v.toLocaleString()}</span></li>`).join('')}</ol></div>`).join('')}
 <div><h3>Future picks</h3><ol>${t.pk.map(p=>`<li><span>${p.no?`${p.s} ${p.no}`:`${p.s} ${nth(p.r)}`} <span class="mut">${p.o!==t.id?'via '+E(T.get(p.o).name):''}</span></span><span>${p.v.toLocaleString()}</span></li>`).join('')||'<li>None</li>'}</ol></div></div>`}
-$('key').innerHTML=POS.map(q=>`<span data-p="${q}"><i></i>${q}</span>`).join('')+'<span style="--c:#f2a7af"><i></i>Picks</span>';
+$('key').innerHTML=POS.map(q=>`<span data-p="${q}"><i></i>${q}</span>`).join('')+'<span style="--c:var(--PK)"><i></i>Picks</span>';
 $('power').innerHTML=pow.map((t,i)=>`<div class="pw"><span class="num">${i+1}</span><div><button class="link" data-t="${t.id}"><b>${E(t.name)}</b></button><div class="mut" style="font-size:15px">${rec(t)}</div></div><div class="st" role="img" aria-label="${POS.map(q=>q+' '+t.tot[q]).join(', ')}, picks ${t.pkv}">${POS.map(q=>`<i data-p="${q}" style="width:${t.tot[q]/pow[0].all*100}%"></i>`).join('')}<i class="k" style="width:${t.pkv/pow[0].all*100}%"></i></div><b>${t.all.toLocaleString()}</b></div>`).join('');
 const opts=[...L.teams].sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<option value="${t.id}">${E(t.name)}</option>`).join('');
 $('team').innerHTML='<option value="">None</option>'+opts;$('team').value=me;$('tsel').innerHTML=opts;$('tsel').value=me||ord[0].id;
