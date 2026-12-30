@@ -20,7 +20,7 @@ button{cursor:pointer;font-weight:600}:focus-visible{outline:3px solid var(--hot
 <style>
 header{border-top:8px solid var(--hot);background:var(--deep);color:#fff;padding-block:26px 20px}header p{margin:8px 0 0;color:#e2e2e2;max-width:68ch}
 nav{position:sticky;top:0;z-index:5;background:var(--deep);border-top:1px solid #3a3a3a}
-nav .in{display:flex;overflow-x:auto;gap:4px}nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 14px;border-bottom:4px solid transparent}nav a[aria-current]{border-color:var(--hot)}
+nav .in{display:flex;overflow-x:auto;scrollbar-width:none}nav .in::-webkit-scrollbar{display:none}nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 9px;border-bottom:4px solid transparent}@media(min-width:701px){nav .in{flex-wrap:wrap}}nav a[aria-current]{border-color:var(--hot)}
 main{padding-block:26px 56px}section[hidden]{display:none}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}.bar label{display:flex;gap:8px;align-items:center}
 </style>
