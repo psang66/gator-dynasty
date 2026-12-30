@@ -34,7 +34,7 @@ ol{list-style:none;margin:10px 0 0;padding:0}
 .pk .num{font-size:25px}.pk b{display:block;line-height:1.25}.pk small{font-size:14px;color:var(--mut)}
 .tr{background:var(--soft)}.tr .num{color:var(--link)}.me{box-shadow:inset 0 0 0 2px var(--hot)}
 </style>
-<section id="s-order"><h2>Draft order</h2><p class="mut">Reverse regular-season standings. Equal records: the team with fewer points picks first. Shaded picks have been traded. Every year, the consolation bracket winner gets an extra pick at 1.13.</p>
+<section id="s-order"><h2>Draft order</h2><p class="mut">Picks 1 to 6 go to teams that missed the playoffs, worst record first. Picks 7 to 12 go to playoff teams in the order they were knocked out, with the champion picking 12th. Ties go to the team with fewer regular-season points. Shaded picks have been traded. Every year, the consolation bracket winner gets an extra pick at 1.13.</p>
 <div class="bar"><label for="team">Highlight a team <select id="team"></select></label></div><div class="rounds" id="order"></div></section>
 <style>
 .mk{display:grid;grid-template-columns:54px minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:4px 14px;align-items:center;padding:10px 6px;border-top:1px solid var(--line)}
@@ -132,7 +132,10 @@ const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const rec=t=>`${t.w}-${t.l}${t.t?'-'+t.t:''}`;
 // Draft order: reverse standings, fewer points first on ties
 const pct=t=>(t.w+(t.t||0)/2)/(t.w+t.l+(t.t||0)||1);
-const ord=[...L.teams].sort((a,b)=>pct(a)-pct(b)||a.pf-b.pf);
+// Playoff teams pick last, in the order they were knocked out: 1 first round, 2 semifinal, 3 lost the final (or final not played), 4 champion
+const PO=L.playoffs,stage=t=>!PO?.teams.includes(t.id)?0:PO.champion===t.id?4:PO.exit[t.id]||3,open_=PO&&!PO.champion;
+const ord=[...L.teams].sort((a,b)=>stage(a)-stage(b)||(stage(a)?0:pct(a)-pct(b))||a.pf-b.pf);
+const pnote=t=>['','lost in playoff round 1','lost in the semifinals',open_?'in the final, spot not set':'lost the final','champion'][stage(t)];
 const owner=(s,r,o)=>(L.trades.find(x=>x[0]===s&&x[1]===r&&x[2]===o)||[0,0,0,o])[3];
 const picks=[];for(let r=1;r<=4;r++)ord.forEach((t,i)=>picks.push({r,i,no:`${r}.${String(i+1).padStart(2,'0')}`,from:t.id,own:owner(L.draft,r,t.id)}));
 // Extra pick at the end of round 1 for the consolation bracket winner (own is null until the final is over)
@@ -157,7 +160,7 @@ function sim(ov){const left=new Set(PR),need=new Map(L.teams.map(t=>[t.id,Object
   n[c.p]-=.4;out.push({c,why,user,avail})});return out}
 const old=store.get('mock-v1');let ov=store.get('mock-v2')||(old?Object.fromEntries(Object.entries(old).map(([i,n])=>[`${(i/12|0)+1}.${String(i%12+1).padStart(2,'0')}`,n])):{}),hist=[],me=store.get('me-v1')||'';
 const nm=p=>`<button class="link" data-n="${E(p.n)}">${E(p.n)}</button>`,tag=p=>`<span class="pos" data-p="${p.p}">${p.p}</span>`;
-function order(){$('order').innerHTML=[1,2,3,4].map(r=>`<div><h3>Round ${r}</h3><ol>${picks.filter(p=>p.r===r).map(p=>{if(p.bonus)return`<li class="pk tr ${p.own&&p.own==me?'me':''}"><span class="num">${p.no}</span><div><b>${E(who(p))}</b><small>${p.own?'Won the consolation bracket':E(fin())+', decided by the final'}</small></div></li>`;const t=T.get(p.own),f=T.get(p.from);return`<li class="pk ${via(p)?'tr':''} ${p.own==me?'me':''}"><span class="num">${p.no}</span><div><b>${E(t.name)}</b><small>${via(p)||(r===1?'':'Own pick')}${r===1?`${via(p)?', ':''}${rec(f)}, ${f.pf.toFixed(0)} pts, ${f.max.toFixed(0)} max`:''}</small></div></li>`}).join('')}</ol></div>`).join('')}
+function order(){$('order').innerHTML=[1,2,3,4].map(r=>`<div><h3>Round ${r}</h3><ol>${picks.filter(p=>p.r===r).map(p=>{if(p.bonus)return`<li class="pk tr ${p.own&&p.own==me?'me':''}"><span class="num">${p.no}</span><div><b>${E(who(p))}</b><small>${p.own?'Won the consolation bracket':E(fin())+', decided by the final'}</small></div></li>`;const t=T.get(p.own),f=T.get(p.from);return`<li class="pk ${via(p)?'tr':''} ${p.own==me?'me':''}"><span class="num">${p.no}</span><div><b>${E(t.name)}</b><small>${via(p)||(r===1?'':'Own pick')}${r===1?`${via(p)?', ':''}${rec(f)}, ${f.pf.toFixed(0)} pts, ${f.max.toFixed(0)} max${pnote(f)?', '+pnote(f):''}`:''}</small></div></li>`}).join('')}</ol></div>`).join('')}
 let cur=[];
 function mock(){cur=sim(ov);$('mock').innerHTML=picks.map((p,i)=>{const m=cur[i];return(p.i?'':`<h3 style="margin-top:26px">Round ${p.r}</h3>`)+`<div class="mk ${m?.user?'set':''} ${p.own&&p.own==me?'me':''}"><span class="num">${p.no}</span><div>${m?`${nm(m.c)} ${tag(m.c)}`:'No prospect left'}<div class="own"><b>${E(who(p))}</b> <span class="mut">${via(p)}</span></div></div><p>${m?E(m.why):''}</p>${m?`<button class="ch" data-i="${i}" aria-label="Change pick ${p.no}">Change</button>`:''}</div>`}).join('');
  const c=cur.filter(m=>m?.user).length;$('mstat').textContent=c?`${c} pick${c>1?'s':''} changed by you`:'';$('undo').disabled=!hist.length;$('reset').disabled=!c;store.set('mock-v2',ov)}
@@ -265,9 +268,10 @@ const TD=new Map(L.teams.map(t=>{const p=RD.flatMap(d=>old2({season:d.season},t.
  type=n>3&&r<.75?'Goes its own way':need>=3?'Fills needs':n>3&&r>=1.1?'Best available':'Balanced',q=POS.reduce((a,b)=>lean[b]>lean[a]?b:a);
  return[t.id,{lean,type,w:type==='Fills needs'?1.35:type==='Best available'?.7:1,own:type==='Goes its own way'?1.35:1,up:type==='Goes its own way'?.05:0,txt:type+(lean[q]>=.03?`, leans ${q}`:'')}]}));
 const fast={QB:4.68,RB:4.48,WR:4.45,TE:4.68};
-function setup(code){const R=RV[code[0]]||1,g=rng(code+'stock'),base=[...PR].sort((a,b)=>a.n<b.n?-1:1),sd=p=>.15+.07*Math.min(1,p.rk/30),st=new Map(base.map(p=>[p,-Math.log(p.eff+5)+gau(g)*sd(p)*R])),view=new Map(L.teams.map(t=>{const h=rng(code+'t'+t.id);return[t.id,new Map(base.map(p=>[p,gau(h)*sd(p)*.6*R*TD.get(t.id).own]))]}));
- return{code,R,st,view,bw:B?.winner||(B?.finalists?.length?B.finalists[Math.floor(rng(code+'b')()*B.finalists.length)]:ord[0].id)}}
-const own=(D,i)=>picks[i].own||D.bw;
+const oldOrd=[...L.teams].sort((a,b)=>pct(a)-pct(b)||a.pf-b.pf),oldOwn=bw=>picks.map(k=>k.bonus?bw:owner(L.draft,k.r,oldOrd[k.i].id));
+function setup(code,ow){const R=RV[code[0]]||1,g=rng(code+'stock'),base=[...PR].sort((a,b)=>a.n<b.n?-1:1),sd=p=>.15+.07*Math.min(1,p.rk/30),st=new Map(base.map(p=>[p,-Math.log(p.eff+5)+gau(g)*sd(p)*R])),view=new Map(L.teams.map(t=>{const h=rng(code+'t'+t.id);return[t.id,new Map(base.map(p=>[p,gau(h)*sd(p)*.6*R*TD.get(t.id).own]))]}));
+ return{code,ow,R,st,view,bw:B?.winner||(B?.finalists?.length?B.finalists[Math.floor(rng(code+'b')()*B.finalists.length)]:ord[0].id)}}
+const own=(D,i)=>D.ow?.[i]||picks[i].own||D.bw;
 function cpu(D,made,i){const id=own(D,i),t=T.get(id),td=TD.get(id),tk=new Set(made),left=PR.filter(p=>!tk.has(p.n)),r=picks[i].r,mine={},run={};
  made.forEach((n,j)=>{const q=N.get(n).p;if(own(D,j)===id)mine[q]=(mine[q]||0)+1;if(j>=i-5)run[q]=(run[q]||0)+1});
  const reach=r===1?3:r===2?6:12,c=left.slice(0,reach+1).map(p=>{const need=(t.k[p.p]-1)/(nT-1)-.4*(mine[p.p]||0);
@@ -291,7 +295,7 @@ function skip(){stop();while(!over()&&!isMine(S.made.length))put(cpu(D,S.made,S.
 const gv=k=>rv(k)**.6,sgr=l=>{const m=l.reduce((a,x)=>a+gv(x.p.rk),0)/Math.max(1e-9,l.reduce((a,x)=>a+gv(x.i+1),0));return m>=1.04?'A':m>=.95?'B':m>=.86?'C':m>=.75?'D':'F'};
 const took=id=>S.made.map((n,i)=>({p:N.get(n),i})).filter(x=>own(D,x.i)===id),asA=p=>({id:'r'+p.n,g:p.p,v:Math.round(rv(p.rk))});
 const plus=l=>{const t=T.get(S.team);return{[t.id]:after(t,[],l.map(x=>asA(x.p)))}};
-function finish(){const m=took(S.team);S.done=true;sv='board';if(!S.saved){S.saved=true;saved=[{code:S.code,team:S.team,rounds:S.rounds,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}),made:S.made,bw:D.bw,g:m.length?sgr(m):''},...saved].slice(0,10);store.set('sims-v1',saved)}}
+function finish(){const m=took(S.team);S.done=true;sv='board';if(!S.saved){S.saved=true;saved=[{code:S.code,team:S.team,rounds:S.rounds,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}),made:S.made,bw:D.bw,ow:S.ow,g:m.length?sgr(m):''},...saved].slice(0,10);store.set('sims-v1',saved)}}
 function head(){const i=S.made.length,me_=!over()&&isMine(i);$('sClock').classList.toggle('mine',me_);
  if(over()){$('sHead').textContent='Draft complete';$('sSub').textContent=`Mock code ${S.code}`}
  else{const k=picks[i];let nx=-1;for(let j=i+1;j<total();j++)if(isMine(j)){nx=j;break}
@@ -320,10 +324,10 @@ async function copy(){const l=took(S.team),x=`${T.get(S.team).name} mock draft, 
 const room=on=>{$('simroom').hidden=!on;$('simset').hidden=on;if(!on)past()};
 function info(){const n=+$('sTeam').value,l=picks.filter(p=>p.r<=+$('sRounds').value&&p.own===n).map(p=>p.no),f=B&&!B.winner&&B.finalists.includes(n),t=T.get(n),w=[...POS].sort((a,b)=>t.k[b]-t.k[a])[0];$('sInfo').textContent=`${t.name} picks: ${l.join(', ')||'none in these rounds, so you would only watch'}.${f?' You get 1.13 in about half of mocks until the consolation final is decided.':''} Biggest need: ${w}. Computer tendency: ${TD.get(n).txt.toLowerCase().replace(/\b(qb|rb|wr|te)\b/g,c=>c.toUpperCase())}.`}
 function past(){const v=saved.filter(s=>s.made.every(n=>N.has(n))&&T.has(s.team));$('sPast').innerHTML=v.map(s=>`<div class="tg"><span><b>${E(T.get(s.team).name)}</b>${s.g?`, grade ${E(s.g)}`:''}<br><span class="mut">${E(s.date)}, ${s.rounds} round${s.rounds>1?'s':''}, code ${E(s.code)}</span></span><button data-sa="open" data-v="${saved.indexOf(s)}">View</button></div>`).join('')||'<p class="mut">Mocks you finish are saved here, in this browser only.</p>'}
-function begin(c,team,rounds){D=setup(c);S={code:c,team,rounds,speed:+$('sSpeed').value,timer:+$('sTimer').value,made:[],q:[],paused:false};left_=0;sv='players';spos='All';$('sQ').value=$('sCode').value='';keep();room(true);go();$('simroom').scrollIntoView()}
+function begin(c,team,rounds){D=setup(c);const ow=D.ow=picks.map((k,i)=>own(D,i));S={ow,code:c,team,rounds,speed:+$('sSpeed').value,timer:+$('sTimer').value,made:[],q:[],paused:false};left_=0;sv='players';spos='All';$('sQ').value=$('sCode').value='';keep();room(true);go();$('simroom').scrollIntoView()}
 function act(d){const a=d.sa,v=d.v;
  if(a==='start'){const raw=$('sCode').value.trim().toUpperCase();if(raw&&!/^[LMH]-[A-Z0-9]{5}$/.test(raw)){$('sInfo').textContent='That mock code isn\'t valid. Codes look like M-7K2QX.';return}begin(raw||newCode($('sRand').value),+$('sTeam').value,+$('sRounds').value)}
- else if(a==='open'){const s=saved[+v];D=setup(s.code);D.bw=s.bw;S={...s,q:[],speed:700,timer:0,paused:false,done:true,saved:true};sv='board';room(true);draw();$('simroom').scrollIntoView()}
+ else if(a==='open'){const s=saved[+v];s.ow??=oldOwn(s.bw);D=setup(s.code,s.ow);D.bw=s.bw;S={...s,q:[],speed:700,timer:0,paused:false,done:true,saved:true};sv='board';room(true);draw();$('simroom').scrollIntoView()}
  else if(a==='pos'){spos=v;list()}else if(a==='view'){sv=v;draw()}
  else if(a==='queue'){S.q.push(v);keep();list()}else if(a==='unq'){S.q=S.q.filter(x=>x!==v);keep();list()}
  else if(a==='draft'){if(over()||S.paused||!isMine(S.made.length)||S.made.includes(v))return;stop();left_=0;put(v);if(over())sv='board';keep();go()}
@@ -332,7 +336,7 @@ function act(d){const a=d.sa,v=d.v;
  else if(a==='again')begin(S.code,S.team,S.rounds);
  else if(a==='quit'){stop();S=null;store.set('sim-v1',null);room(false)}else if(a==='copy')copy()}
 function simInit(){const nav=document.querySelector('nav'),nh=()=>document.documentElement.style.setProperty('--nh',nav.offsetHeight+'px');nh();const nro=new ResizeObserver(nh);nro.observe(nav);$('sTeam').innerHTML=opts;$('sTeam').value=me||ord[0].id;['sTeam','sRounds'].forEach(i=>$(i).onchange=info);$('sQ').oninput=list;info();past();
- const o=store.get('sim-v1');if(o&&!o.done&&T.has(o.team)&&o.made.every(n=>N.has(n))){S=o;D=setup(S.code);S.paused=S.made.length>0;room(true);draw()}
+ const o=store.get('sim-v1');if(o&&!o.done&&T.has(o.team)&&o.made.every(n=>N.has(n))){S=o;D=setup(S.code,S.ow);if(!S.ow)S.ow=D.ow=oldOwn(D.bw);S.paused=S.made.length>0;room(true);draw()}
  addEventListener('hashchange',()=>{if(S&&!over()&&location.hash!=='#sim'){stop();S.paused=true;keep();draw()}})}
 const V={order:'Draft order',mock:'Mock draft',sim:'Draft simulator',drafts:'Draft grades',board:'Big board',calc:'Trade calculator',finder:'Trade finder',grades:'Trade grades',teams:'Teams',power:'Power rankings'};
 $('nav').innerHTML=Object.entries(V).map(([k,v])=>`<a href="#${k}">${v}</a>`).join('');
