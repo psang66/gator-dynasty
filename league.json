@@ -72,6 +72,7 @@
     "12536",
     "13276",
     "13277",
+    "13289",
     "13394",
     "13403",
     "4892",
@@ -192,6 +193,7 @@
     "13296",
     "13298",
     "13301",
+    "13303",
     "13324",
     "13402",
     "13434",
@@ -221,6 +223,7 @@
    "max": 2004.96,
    "players": [
     "10218",
+    "11593",
     "11635",
     "11647",
     "11783",
@@ -237,7 +240,6 @@
     "1466",
     "1479",
     "2216",
-    "3257",
     "3321",
     "4034",
     "4144",
@@ -255,7 +257,7 @@
   },
   {
    "id": 7,
-   "name": "Team 7",
+   "name": "The dak knight",
    "w": 4,
    "l": 10,
    "pf": 1380.79,
@@ -738,11 +740,11 @@
  "prospectsUpdated": "2026-12-30",
  "formerNames": {
   "2025": {
-   "7": "Previous Team 7 manager",
+   "7": "Previous The dak knight manager",
    "9": "Previous Shraderade manager"
   },
   "2024": {
-   "7": "Previous Team 7 manager",
+   "7": "Previous The dak knight manager",
    "8": "Previous Xela manager",
    "9": "Previous Shraderade manager"
   }
